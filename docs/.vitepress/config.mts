@@ -16,18 +16,23 @@ export default defineConfig({
       { rel: "apple-touch-icon-precomposed", sizes: "512x512", href: "assets/img/512x512.png" },
     ],
     [
-      // TODO: Don't include this in development mode
+      "script",
+      {
+        defer: "",
+        src: "https://stats.holzshots.net/script.js",
+        "data-website-id": "5159c886-ea72-451c-9a6f-0ce3ba51f9f2",
+        "data-domains": "holzshots.net",
+      },
+    ],
+    [
       "script",
       {},
+      // Umami only counts page views by itself
       `
-      var _paq = _paq || [];
-      _paq.push(["disableCookies"], ["trackPageView"], ["enableLinkTracking"]);
-      (function() {
-        var u="https://stats.holzshots.net/";
-        _paq.push(["setTrackerUrl", u+"piwik.php"], ["setSiteId", "2"]);
-        var d=document, g=d.createElement("script"), s=d.getElementsByTagName("script")[0];
-        g.type="text/javascript"; g.async=true; g.defer=true; g.src=u+"piwik.js"; s.parentNode.insertBefore(g,s);
-      })();
+      addEventListener("click", e => {
+        const a = e.target.closest?.("a[href^=http]");
+        if (a && a.host !== location.host) window.umami?.track(a.pathname.endsWith(".zip") ? "download" : "outlink", { url: a.href });
+      }, true);
       `,
     ],
   ],
